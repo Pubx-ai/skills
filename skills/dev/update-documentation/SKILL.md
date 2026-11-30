@@ -34,7 +34,14 @@ Two modes, decided by how this skill was invoked:
   user, or, standalone with none named, the default branch (`gh repo view --json
   defaultBranchRef -q .defaultBranchRef.name`, or the remote HEAD) — `git fetch origin <base>`
   first and diff with `git diff origin/<base>...HEAD`: a local base branch is only as fresh as
-  its last update, and the triple-dot form scopes the diff to this branch's own changes. The
+  its last update, and the triple-dot form scopes the diff to this branch's own changes. That
+  covers the committed part; when the user asks about a specific change that is not yet
+  committed, add the staged changes (`git diff --cached`) and the working-tree changes
+  (`git diff`) — read separately, since a change staged and then reversed in the working tree
+  is invisible to a diff against `HEAD` — plus the untracked files
+  `git status --short --untracked-files=all` lists, and audit the working-tree version unless
+  the user names the staged one. A staged-only audit leaves the untracked files out — they are
+  not in that snapshot — unless the user includes them. The
   audit covers the documentation files the diff itself touches, plus documentation claims
   elsewhere that the diff could invalidate —
   renamed or moved paths, changed behaviour, new or removed components, altered setup or

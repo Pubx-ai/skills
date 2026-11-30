@@ -16,7 +16,7 @@ question — a confident verdict on a paraphrase is the defect this bar exists t
 | `promote` | the problem or gap exists at the pinned commit (validity); nothing implements it (redundancy); a stated trigger has fired, or none is stated; every external claim the outcome rests on is Verified, or Partially true where the outcome rests only on the part that holds | note posted; `triage/promote` added |
 | `needs-info` | the specific question that blocks a verdict, and what was checked to reach it | note posted; `triage/needs-info` added |
 | `keep` | valid as for promote, but its trigger has not fired, or it is blocked on a named issue | note posted; no label, no close |
-| `reject` | already built: the code path plus a test or run; superseded: the issue or change that superseded it; will not do: the decision document or the owner's stated reason | note posted; closing as not planned offered, on an open issue only |
+| `reject` | already built: the code path plus a test or run; not reproducible: the issue's own steps traced through the code at the pinned commit, with the path read showing the reported behaviour cannot arise there — the pinned tree is read, not executed (pin-the-tree), so running the steps is the reporter's: steps too vague to trace, or a trace that cannot settle it, are a `needs-info` question (exact steps, versions, output), not a reject; superseded: the issue or change that superseded it; will not do: the decision document or the owner's stated reason | note posted; closing as not planned offered, on an open issue only |
 
 ## The three checks
 

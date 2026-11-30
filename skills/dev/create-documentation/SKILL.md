@@ -115,8 +115,11 @@ reconciles in place. The full create-mode set:
 ```
 
 Follow the per-file templates in [references/templates.md](references/templates.md) — read that
-file before writing any of them. `API.md` exists only when the project actually exposes an API;
-for a library, CLI, or internal tool, omit it rather than force-fit one.
+file before writing any of them. `API.md` exists only when the project exposes an API a consumer
+programs against — HTTP endpoints, a library's public surface, a CLI's command contract where
+callers script it, an event or message contract. Decide by whether such a surface exists, not by
+project type: a library or an internal tool can have one and a web app can lack one; when there
+is none, omit the file rather than force-fit it.
 
 Then give the **root `README.md`** a "Documentation" section linking to every documentation
 file that exists — pre-existing files, non-standard names included, plus what this run produced

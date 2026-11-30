@@ -46,14 +46,17 @@ pattern) whenever the work has one. Look for it in this order:
 
 ## 3. Cut it from an up-to-date base
 
-1. Identify the base branch — the repo's default (`gh repo view --json
-   defaultBranchRef -q .defaultBranchRef.name`), unless the repo's convention
-   is to branch from `develop`; where recent PRs merge tells you
-   (`gh pr list --limit 20 --json baseRefName`).
+1. Identify the base branch — the one the caller names, when it does
+   (**create-commit** names a dead PR's `baseRefName` when it moves commits
+   off a branch whose PR merged or closed); otherwise the repo's default
+   (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`), unless
+   the repo's convention is to branch from `develop`; where recent PRs merge
+   tells you (`gh pr list --limit 20 --json baseRefName`).
 2. Check the name is free **before creating anything**:
    `git branch --list <name>` and `git ls-remote --heads origin <name>`. If
    it already exists, ask whether to switch to it instead — never reuse a
-   name for different work.
+   name for different work; a name the caller marked dead is never offered
+   as the switch target, so pick another name.
 3. Check the working tree (`git status`). Uncommitted changes that belong to
    the new work simply ride along to the new branch. Changes that belong to
    *other* work should be surfaced to the user before switching — don't let
@@ -64,7 +67,8 @@ pattern) whenever the work has one. Look for it in this order:
    there, and the new branch — and eventually its PR — would inherit them;
    branching from `origin/<base>` sidesteps that entirely. If currently on
    another feature branch, confirm with the user whether to stack on it
-   instead of branching from the base.
+   instead of branching from the base — unless the caller says that branch
+   is dead (its PR merged or closed): a dead branch is never stacked on.
 
 Report the created branch and its base. The natural next steps are the work
 itself, then **create-commit** for each reviewed change, and **raise-pr** when

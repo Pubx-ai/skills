@@ -100,10 +100,18 @@ candidate's, from its variable:
 
 ```bash
 gh issue list --repo <owner>/<repo> --state all --search "<concept> <synonym>" \
-  --json number,title,state --limit 5
+  --json number,title,state --limit 100
 gh issue list --repo <owner>/<repo> --state all --search "\"$title\" in:title" \
-  --json number,title,state --limit 5
+  --json number,title,state --limit 100
 ```
+
+A result that holds as many issues as the limit may have been cut off, so it proves nothing
+about what lies beyond it: the search is incomplete. Say so with the candidate, and offer no
+create for it on that search — raise the limit and run the same search again, until a
+result comes back shorter than its limit; a narrower search can drop matches the original
+had, so it never completes the check. GitHub search returns at most 1000 issues, so a result
+of 1000 is cut off whatever the limit: a search that still returns 1000 at `--limit 1000`
+stays incomplete — say so, and offer no create for the candidate.
 
 Search can lag a fresh create, so an issue created earlier in the same run is compared by
 number as well, from the URL its create printed — as is any issue number the user or an

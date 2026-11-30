@@ -18,6 +18,10 @@ parsing the remote URL, whose forms differ:
 gh repo view --json nameWithOwner -q .nameWithOwner   # run inside the checkout
 ```
 
+A fork's clone can pass this check and still fetch the wrong tree: `gh repo view` names the
+repository it resolves as the default, which may be the upstream, while `origin` is the fork.
+The remote to fetch from is therefore chosen by name too, under "Which commit" below.
+
 When the names differ, or there is no checkout, work in a clone of the issue's repository
 at the scratch location. If that directory already exists and names the same repository
 (`gh repo view --json nameWithOwner` inside it), reuse it and fetch; if it exists and names
@@ -43,12 +47,29 @@ branch="$(gh repo view <owner>/<repo> --json defaultBranchRef -q .defaultBranchR
 ```
 
 If that lookup is refused, ask the user which branch to pin, or non-interactive stop and
-report it. Then fetch the branch and take the sha from what the fetch brought:
+report it. Then fetch the branch from the remote that points at the issue's repository — never
+`origin` by assumption: in a fork's clone `origin` is the fork, and a fetch from it pins the
+fork's tree under the issue repository's name. Pick the remote by name, as above: for each name
+`git remote` lists, resolve what it points at and compare, case-insensitively, with
+`<owner>/<repo>`:
 
 ```bash
-git fetch origin "refs/heads/$branch"
+gh repo view "$(git remote get-url "$remote")" --json nameWithOwner -q .nameWithOwner
+```
+
+Then take the sha from what the fetch brought:
+
+```bash
+git fetch "$remote" "refs/heads/$branch"
 sha="$(git rev-parse FETCH_HEAD)"
 ```
+
+When no remote matches (a fork cloned without its upstream), fetch by the repository's URL
+instead — `git fetch "https://github.com/<owner>/<repo>.git" "refs/heads/$branch"` — or work
+in the scratch clone under "Which repository", whose `origin` is the issue's repository. When
+neither is possible the tree cannot be pinned, and nothing read elsewhere can be cited at a
+commit of it: stop and report what was tried — the remotes compared, the URL fetch, the
+clone — and why each failed.
 
 `FETCH_HEAD`, not `origin/<branch>`: a checkout with a narrower fetch refspec, such as a
 single-branch clone, never updates the tracking ref. Check the sha is forty hex characters

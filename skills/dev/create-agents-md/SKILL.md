@@ -110,8 +110,10 @@ the `@AGENTS.md` import, which needs no answer; nothing that depends on an answe
   instruction survives or is proposed for deletion, never a blank slate for create mode. Default
   proposal: `AGENTS.md` becomes canonical and `CLAUDE.md` shrinks to an `@AGENTS.md` import plus
   any Claude-specific section (§6). If the user keeps `CLAUDE.md` canonical, `AGENTS.md` becomes
-  the copy other tools read — a symlink `AGENTS.md → CLAUDE.md` when nothing in it is Claude-only
-  and §6's Windows question came back no. There is no import in this direction, so on a yes, an
+  the copy other tools read — a root `AGENTS.md` symlinked to the canonical file at its actual
+  path (`AGENTS.md → CLAUDE.md` for a root `CLAUDE.md`, `AGENTS.md → .claude/CLAUDE.md` when
+  `.claude/CLAUDE.md` is the file kept; a link to a root file that does not exist loads nothing)
+  when nothing in it is Claude-only and §6's Windows question came back no. There is no import in this direction, so on a yes, an
   unknown answer or a non-interactive run, write nothing: report that `AGENTS.md` cannot bridge to
   `CLAUDE.md` on Windows without a duplicate that will drift, and offer making `AGENTS.md`
   canonical instead, where the import covers Claude on every platform. Where the file has
@@ -249,7 +251,13 @@ then:
   settle — does anyone who clones it work on Windows? On a yes, or when the answer is unknown or
   the run is non-interactive, write the import: a file whose first line imports `AGENTS.md`,
   followed by any Claude-specific section. It behaves identically on every platform, so a run with
-  no answer always has a bridge to write and never stops here. The symlink is for a repository
+  no answer always has a bridge to write and never stops here. One condition travels with the
+  import: Claude Code treats an import whose target resolves outside the session's working
+  directory as external and asks the user to approve it once per project — a session started in a
+  subdirectory loads the root `CLAUDE.md` as an ancestor file, and its `@AGENTS.md` then resolves
+  outside that subdirectory; declined, the import stays disabled and the instructions never load.
+  Say so in the report, and have the acceptance check below include a session started from a
+  subdirectory. The symlink is for a repository
   whose readers are all on macOS or Linux and which needs nothing Claude-specific: on Windows,
   creating one needs Administrator privileges or Developer Mode, and Git checks a committed one
   out as plain text unless `core.symlinks` is enabled, leaving that clone a one-line `CLAUDE.md`
